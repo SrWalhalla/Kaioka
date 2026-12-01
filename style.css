@@ -527,3 +527,6 @@ body.touch #prompt { font-size: 1.6cqw; }
 @keyframes spin { 50% { transform: rotate(90deg); } }
 @media (orientation: portrait) and (pointer: coarse) { #rotate { display: flex; } }
 html, body { overscroll-behavior: none; -webkit-touch-callout: none; }
+button, a, input, canvas {
+    -webkit-tap-highlight-color: transparent;
+}
