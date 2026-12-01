@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#000000">
+<title>CAIOKA</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div id="game">
+  <!-- Cena em pixel art (320x180, ampliada com pixels nítidos) -->
+  <canvas id="screen" width="320" height="180"></canvas>
+
+  <!-- Faixas de cinema para cutscenes -->
+  <div id="letterbox"><i class="lb-top"></i><i class="lb-bot"></i></div>
+
+  <!-- HUD de exploração -->
+  <div id="xhud" class="hidden">
+    <div class="xh-card">
+      <canvas class="xh-port" width="24" height="24"></canvas>
+      <div class="xh-bars">
+        <div class="xh-row"><span class="xh-name">CAIOKA</span><span class="xh-lvl">Nv.1</span></div>
+        <div class="bar hp"><i></i><b></b></div>
+        <div class="bar en"><i></i><b></b></div>
+        <div class="xh-xp"><i></i></div>
+      </div>
+    </div>
+    <div class="xh-chapter">
+      <div id="xh-chap">CAPÍTULO I</div>
+      <div id="xh-title">Vale Cinzento</div>
+      <div class="xh-prog"><i></i><span class="xh-dot"></span></div>
+    </div>
+    <button id="btn-pause" class="round-btn" title="Pausa (Esc)">II</button>
+    <div id="xh-help">A/D ou ←/→ mover · Shift correr · Espaço pular · J atacar · E/↑ interagir · Esc pausa · M som</div>
+  </div>
+  <div id="prompt" class="hidden"></div>
+
+  <!-- HUD de batalha -->
+  <div id="bhud" class="hidden">
+    <div id="foes"></div>
+    <div id="blog"></div>
+    <div id="bottom">
+      <div id="party">
+        <canvas class="pt-port" width="24" height="24"></canvas>
+        <div class="pt-info">
+          <div class="pt-row"><span class="pt-name">CAIOKA</span><span class="pt-lvl">Nv.1</span></div>
+          <div class="bar hp"><i></i><b></b></div>
+          <div class="bar en"><i></i><b></b></div>
+          <div class="bar bond"><i></i><b></b></div>
+          <div class="pt-status"></div>
+        </div>
+      </div>
+      <div id="skills"></div>
+      <button id="special" class="hidden"><span class="sp-l">FUSÃO</span><span class="sp-s"></span></button>
+    </div>
+    <div id="tip" class="hidden"></div>
+  </div>
+
+  <div id="cmd" class="hidden"></div>
+  <div id="floaters"></div>
+
+  <!-- Caixa de diálogo -->
+  <div id="dialogue" class="hidden">
+    <canvas id="dlg-port" width="32" height="32"></canvas>
+    <div id="dlg-name">ET</div>
+    <div id="dlg-text"></div>
+    <div id="dlg-choices"></div>
+    <div id="dlg-hint">continuar</div>
+  </div>
+
+  <!-- Notificação -->
+  <div id="toast" class="hidden">
+    <div class="t-icon hidden"></div>
+    <div class="t-head">NOVO EQUIPAMENTO</div>
+    <div class="t-name"></div>
+    <div class="t-line"></div>
+    <div class="t-hint">clique para continuar</div>
+  </div>
+
+  <div id="banner" class="hidden"><div class="b-lvl"></div><div class="b-name"></div><div class="b-sub"></div></div>
+
+  <!-- Controles de toque (celular) -->
+  <div id="touch" class="hidden">
+    <div class="t-left">
+      <button class="tb" data-k="ArrowLeft">◀</button>
+      <button class="tb" data-k="ArrowRight">▶</button>
+    </div>
+    <div class="t-right">
+      <button class="tb small" data-k="ShiftLeft" data-toggle="1">CORRER</button>
+      <button class="tb act" data-k="KeyE">FALAR</button>
+      <button class="tb act" data-k="KeyJ">ATACAR</button>
+      <button class="tb act jump" data-k="Space">PULAR</button>
+    </div>
+  </div>
+
+  <!-- Tela inicial -->
+  <div id="title" class="screen">
+    <div class="ti-glow"></div>
+    <div class="ti-box">
+      <div class="ti-kicker">uma jornada de volta às cores</div>
+      <h1 class="logo"><span>C</span><span>A</span><span>I</span><span>O</span><span>K</span><span>A</span></h1>
+      <div class="ti-rule"><i></i><b class="rose"></b><i></i></div>
+      <p class="sub">Reino de Guarupases</p>
+      <div class="menu">
+        <button id="btn-continue" class="btn primary hidden">CONTINUAR</button>
+        <button id="btn-start" class="btn primary">NOVO JOGO</button>
+        <button id="btn-options" class="btn">OPÇÕES</button>
+      </div>
+    </div>
+    <p class="hint kb">A/D mover · Espaço pular/esquivar · J atacar · E interagir · 1–9 habilidades · Esc pausa</p>
+    <p class="hint tc">Use os botões na tela para andar. Toque na tela no instante do impacto para esquivar.</p>
+  </div>
+
+  <!-- Pausa / opções -->
+  <div id="pause" class="screen hidden">
+    <div class="panel">
+      <h3 class="p-title">PAUSA</h3>
+      <label class="vol"><span>Música</span><input type="range" id="vol-music" min="0" max="100"><em id="vol-music-v"></em></label>
+      <label class="vol"><span>Efeitos</span><input type="range" id="vol-sfx" min="0" max="100"><em id="vol-sfx-v"></em></label>
+      <button id="btn-mute" class="btn small">SOM: LIGADO</button>
+      <div class="menu">
+        <button id="btn-resume" class="btn primary">CONTINUAR</button>
+        <button id="btn-menu" class="btn">VOLTAR AO MENU</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Derrota -->
+  <div id="defeat" class="screen hidden">
+    <div class="d-box">
+      <div class="d-kicker">o mundo volta a perder a cor</div>
+      <h2>CAIOKA CAIU</h2>
+      <p class="d-line"></p>
+      <p class="d-tip"></p>
+      <div class="menu row">
+        <button id="btn-retry" class="btn primary">LEVANTAR-SE DE NOVO</button>
+        <button id="btn-quit" class="btn">VOLTAR AO MENU</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Créditos -->
+  <div id="credits" class="screen hidden">
+    <div class="cr-roll">
+      <h1 class="cr-logo">CAIOKA</h1>
+      <div class="cr-sec"><h4>Criação e equipe</h4><p>Arthur Marciano</p><p>Arthur Miguel</p><p>Henrique Sena</p><p>Matheus Vilaronga</p></div>
+      <div class="cr-sec"><h4>História e roteiro</h4><p>Arthur Marciano</p></div>
+      <div class="cr-sec"><h4>Criação de personagens e inimigos</h4><p>Henrique Sena</p><p>Matheus Vilaronga</p></div>
+      <div class="cr-sec"><h4>Desenvolvimento e programação</h4><p>Claude (Inteligência Artificial), sob direção da equipe.</p></div>
+      <div class="cr-sec"><h4>Direção criativa e supervisão geral</h4><p>Arthur Marciano</p></div>
+      <div class="cr-sec"><h4>Concepção dos cenários e ambientes</h4><p>Matheus Vilaronga</p><p>Arthur Miguel</p></div>
+      <div class="cr-sec"><h4>Direção musical e efeitos sonoros</h4><p>Arthur Miguel</p><p>Henrique Sena</p></div>
+      <div class="cr-sec"><h4>Testes e balanceamento</h4><p>Arthur Marciano</p><p>Arthur Miguel</p><p>Henrique Sena</p><p>Matheus Vilaronga</p></div>
+      <div class="cr-sec"><h4>Agradecimentos especiais</h4><p>Claude</p><p>Professor Pedro</p></div>
+      <div class="cr-end"><b class="rose"></b><p>obrigado por jogar</p></div>
+    </div>
+    <button id="btn-skip" class="btn small skip">PULAR ▸</button>
+  </div>
+
+  <!-- Fim -->
+  <div id="theend" class="screen hidden">
+    <div class="d-box">
+      <h2>FIM</h2>
+      <p class="e-stats"></p>
+      <div class="menu"><button id="btn-again" class="btn primary">VOLTAR AO MENU</button></div>
+    </div>
+  </div>
+
+  <div id="fade"></div>
+</div>
+
+<!-- Aviso de orientação (celular na vertical) -->
+<div id="rotate"><div><b>↻</b><p>Gire o aparelho para a horizontal</p></div></div>
+
+<script src="js/core.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/sprites.js"></script>
+<script src="js/world.js"></script>
+<script src="js/battle.js"></script>
+<script src="js/story.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
